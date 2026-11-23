@@ -26,6 +26,31 @@ export interface SiteConfig {
 }
 
 const TOKEN_KEY = "harakat.token";
+/** the last known account and site config, for the app without a connection (offline) */
+const ME_KEY = "harakat.me";
+const CONFIG_KEY = "harakat.config";
+/** how long a saved account counts offline (a premium checked within this time keeps working without internet) */
+const OFFLINE_DAYS = 7;
+
+function saved<T>(key: string, maxAgeMs: number): T | null {
+  try {
+    const raw = localStorage.getItem(key);
+    if (!raw) return null;
+    const v = JSON.parse(raw) as { at: number; data: T };
+    return Date.now() - v.at <= maxAgeMs ? v.data : null;
+  } catch {
+    return null;
+  }
+}
+
+function save(key: string, data: unknown): void {
+  try {
+    if (data === null) localStorage.removeItem(key);
+    else localStorage.setItem(key, JSON.stringify({ at: Date.now(), data }));
+  } catch {
+    /* storage blocked */
+  }
+}
 const DEFAULT_CONFIG: SiteConfig = { freeGames: ["meva-ninja", "pufakchalar", "fitnes"], monthlyPrice: 0, bogchaPhone: "", botUsername: "moveandplay_bot" };
 
 export function getToken(): string | null {
@@ -99,10 +124,19 @@ export const useAccount = create<AccountState>((set, get) => ({
     loading = (async () => {
       const [meRes, cfg] = await Promise.allSettled([getToken() ? api<{ me: Me }>("me") : Promise.reject(new ApiError(401, "")), api<SiteConfig>("config")]);
       let me: Me | null = null;
-      if (meRes.status === "fulfilled") me = meRes.value.me;
-      else if (meRes.reason instanceof ApiError && meRes.reason.status === 401) setToken(null);
-      else if (getToken()) me = get().me; // offline: keep what we had
-      set({ ready: true, me, config: cfg.status === "fulfilled" ? { ...DEFAULT_CONFIG, ...cfg.value } : get().config });
+      if (meRes.status === "fulfilled") {
+        me = meRes.value.me;
+        save(ME_KEY, me);
+      } else if (meRes.reason instanceof ApiError && meRes.reason.status === 401) {
+        setToken(null);
+        save(ME_KEY, null);
+      } else if (getToken()) me = get().me ?? saved<Me>(ME_KEY, OFFLINE_DAYS * 86400000); // offline: the account we had
+      let config = get().config;
+      if (cfg.status === "fulfilled") {
+        config = { ...DEFAULT_CONFIG, ...cfg.value };
+        save(CONFIG_KEY, config);
+      } else config = saved<SiteConfig>(CONFIG_KEY, 365 * 86400000) ?? config;
+      set({ ready: true, me, config });
     })().finally(() => {
       loading = null;
     });
@@ -110,6 +144,7 @@ export const useAccount = create<AccountState>((set, get) => ({
   },
   signedIn: (token, me) => {
     setToken(token);
+    save(ME_KEY, me);
     set({ me, ready: true });
   },
   logout: async () => {
@@ -119,6 +154,7 @@ export const useAccount = create<AccountState>((set, get) => ({
       /* already gone */
     }
     setToken(null);
+    save(ME_KEY, null);
     set({ me: null });
   },
   canPlay: (slug) => {

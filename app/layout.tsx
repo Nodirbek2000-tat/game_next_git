@@ -14,7 +14,9 @@ export const metadata: Metadata = {
   title: { default: `${SITE_NAME} — kamera bilan boshqariladigan 3D o‘yinlar`, template: `%s · ${SITE_NAME}` },
   description: SITE_DESCRIPTION,
   applicationName: SITE_NAME,
-  icons: { icon: "/brand/icon.svg" },
+  icons: { icon: "/brand/icon.svg", apple: "/brand/apple-touch-icon.png" },
+  // installed on the home screen (PWA, app/manifest.ts): full screen on iPhone too
+  appleWebApp: { capable: true, title: "Move and Play", statusBarStyle: "black-translucent" },
   openGraph: {
     type: "website",
     locale: "uz_UZ",
