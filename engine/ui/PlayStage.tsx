@@ -12,6 +12,22 @@ import { PLAY_CSS } from "./styles";
 
 const SCENE_STATES = new Set(["preparing", "countdown", "play", "pause"]);
 const backOf = (runtime: EngineRuntime): string => backHref(runtime.info);
+/**
+ * "← Orqaga": a normal link, and if the page has not changed a moment later (it happens in the installed iPhone app, with the camera
+ * still busy) a plain page load to the same place, so the button never does nothing.
+ */
+const backProps = (runtime: EngineRuntime): { href: string; onClick: () => void } => {
+  const href = backOf(runtime);
+  return {
+    href,
+    onClick: () => {
+      const from = location.pathname;
+      setTimeout(() => {
+        if (location.pathname === from) location.assign(href);
+      }, 900);
+    },
+  };
+};
 /** the WebGL layer: downloaded only by a 3D game (meta.three) */
 const SceneLayer3D = lazy(() => import("./SceneLayer3D"));
 export { disposeTree } from "./disposeTree";
@@ -150,7 +166,7 @@ function CameraOverlay({ runtime }: { runtime: EngineRuntime }): ReactElement {
               ↻ Qayta urinish
             </button>
           )}
-          <Link className="hk-btn ghost" href={backOf(runtime)}>
+          <Link className="hk-btn ghost" {...backProps(runtime)}>
             ← Orqaga
           </Link>
         </div>
@@ -251,7 +267,7 @@ function ScanOverlay({ runtime }: { runtime: EngineRuntime }): ReactElement {
           <button className="hk-btn ghost" data-dwell onClick={() => runtime.skipScan()} data-testid="scan-skip">
             Skansiz o‘ynash
           </button>
-          <Link className="hk-btn ghost" href={backOf(runtime)}>
+          <Link className="hk-btn ghost" {...backProps(runtime)}>
             ← Orqaga
           </Link>
         </div>
@@ -519,7 +535,7 @@ export function PlayStage({ runtime }: { runtime: EngineRuntime }): ReactElement
       <canvas ref={fx} className="hk-layer hk-fx" />
       {showHud && <Hud runtime={runtime} />}
       {showHud && (
-        <Link className="hk-back" href={backOf(runtime)} aria-label="Orqaga">
+        <Link className="hk-back" {...backProps(runtime)} aria-label="Orqaga">
           ← Orqaga
         </Link>
       )}

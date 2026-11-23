@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-export function Logo({ className }: { className?: string }) {
+export function Logo({ className, compact }: { className?: string; compact?: boolean }) {
   return (
     <Link href="/" className={`inline-flex items-center gap-2.5 font-display font-extrabold ${className ?? ""}`} aria-label="Harakat o‘yinlari — bosh sahifa">
       <svg viewBox="0 0 64 64" className="size-9 shrink-0" aria-hidden="true">
@@ -16,7 +16,7 @@ export function Logo({ className }: { className?: string }) {
           <path d="M32 24v16M32 29L18 20M32 29l14-9M32 40l-9 14M32 40l9 14" />
         </g>
       </svg>
-      <span className="text-[0.95rem] leading-tight tracking-tight">
+      <span className={`text-[0.95rem] leading-tight tracking-tight ${compact ? "hidden sm:inline" : ""}`}>
         Harakat <span className="text-gradient">o‘yinlari</span>
       </span>
     </Link>

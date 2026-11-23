@@ -1,13 +1,13 @@
 import Link from "next/link";
 import { AccountNav } from "@/components/account/account-nav";
-import { Logo } from "./logo";
+import { HeaderStart } from "./back-button";
 import { ThemeToggle } from "./theme-toggle";
 
 export function Header() {
   return (
     <header className="relative z-40">
       <div className="mx-auto flex max-w-[72rem] items-center gap-2 px-4 py-4 sm:gap-3 sm:px-8">
-        <Logo />
+        <HeaderStart />
         <div className="ml-auto flex items-center gap-1.5 sm:gap-2">
           {/* Fitnes / Bog‘cha / the account: shown by AccountNav (the sections only to a signed-in account) */}
           <AccountNav />

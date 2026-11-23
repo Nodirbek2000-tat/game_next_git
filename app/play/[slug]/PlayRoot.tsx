@@ -69,7 +69,15 @@ export default function PlayRoot({ slug }: { slug: string }) {
       players: q.get("players") === "2" ? 2 : 1,
       worker: q.get("worker") !== "0",
       query: q,
-      onExit: () => router.push(backHref(info)),
+      onExit: () => {
+        const href = backHref(info);
+        const from = location.pathname;
+        router.push(href);
+        // the page did not change (seen in the installed iPhone app): a plain page load to the same place
+        setTimeout(() => {
+          if (location.pathname === from) location.assign(href);
+        }, 900);
+      },
     });
     // the runtime is an external system (camera, WebGL, models) created once per slug
     // eslint-disable-next-line react-hooks/set-state-in-effect
