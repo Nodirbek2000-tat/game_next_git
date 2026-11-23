@@ -140,6 +140,23 @@ export const ALL_GAMES: GameInfo[] = [
     color: "#ff5a3c",
   },
   {
+    slug: "kulolchilik",
+    handsOnly: true,
+    title: "Kulolchilik",
+    icon: "🏺",
+    short: "Havoda qo‘l bilan ko‘za yasang, pishiring va naqsh bering.",
+    description: "Charxda loy aylanadi. Barmoqlarni chetiga tekkizsangiz ichkariga botadi, chetidan qisib tortsangiz kengayadi, tepasidan qisib ko‘tarsangiz cho‘ziladi. So‘ng pechda pishiring: Rishton, G‘ijduvon yoki oddiy loy rangida chiqadi.",
+    tip: "Kameradan 1 metrcha turing — ikki qo‘lingiz ko‘rinsin",
+    rules: ["Barmoqlarni loy chetiga tekkizing — ichkariga botadi.", "Chetidan qisib torting — kengayadi; tepasidan qisib ko‘taring — cho‘ziladi.", "Namunaga qanchalik o‘xshasa — shuncha yulduz. 🔥 Pishirish — tayyor!"],
+    bodyParts: ["qollar"],
+    difficulty: "oson",
+    kidsFriendly: true,
+    audience: "umumiy",
+    twoPlayers: false,
+    stars: [60, 140, 240],
+    color: "#ea580c",
+  },
+  {
     slug: "nurli-tor",
     handsOnly: true,
     title: "Nurli tor",
@@ -310,7 +327,7 @@ export const ALL_GAMES: GameInfo[] = [
 ];
 
 /** Games released on the site right now; the rest come back in a later stage. */
-export const ACTIVE_SLUGS = ["meva-ninja", "baliq-ovi", "mashina", "poyga", "boks", "nurli-tor", "fitnes", "pufakchalar", "hayvonlar", "baliqcha", "devor-bolalar", "sanaymiz", "bogcha-demo"] as const;
+export const ACTIVE_SLUGS = ["meva-ninja", "baliq-ovi", "mashina", "poyga", "boks", "nurli-tor", "kulolchilik", "fitnes", "pufakchalar", "hayvonlar", "baliqcha", "devor-bolalar", "sanaymiz", "bogcha-demo"] as const;
 
 export const GAMES: GameInfo[] = ALL_GAMES.filter((g) => g.lab || (ACTIVE_SLUGS as readonly string[]).includes(g.slug));
 

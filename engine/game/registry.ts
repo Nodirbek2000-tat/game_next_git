@@ -14,6 +14,7 @@ export const GAME_LOADERS: Record<string, () => Promise<{ default: GameModule }>
   "boks": () => import("@/games/boks"),
   "fitnes": () => import("@/games/fitnes"),
   "nurli-tor": () => import("@/games/nurli-tor"),
+  "kulolchilik": () => import("@/games/kulolchilik"),
   // Bog‘cha (kids) games are added here by the game authors; the demo is the kit's reference game
   "bogcha-demo": () => import("@/games/bogcha/demo"),
   "baliqcha": () => import("@/games/baliqcha"),

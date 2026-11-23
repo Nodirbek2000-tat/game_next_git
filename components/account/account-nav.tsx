@@ -18,6 +18,9 @@ function Sections() {
       <Link href="/bogcha" className={pill} data-testid="nav-bogcha">
         <span aria-hidden="true">🐰</span> <span className="hidden sm:inline">Bog‘cha</span>
       </Link>
+      <Link href="/play/kulolchilik" className={pill} data-testid="nav-hunar" title="Hunarmandchilik">
+        <span aria-hidden="true">🏺</span> <span className="hidden lg:inline">Hunarmandchilik</span>
+      </Link>
     </>
   );
 }
