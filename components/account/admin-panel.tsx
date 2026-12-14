@@ -173,6 +173,15 @@ function Stats() {
 
 // --------------------------------------------------------------------------------------------- users
 
+/** "💎 Premium berish": how long (added to the premium the user still has) */
+const PREMIUM_CHOICES: { days: number; label: string }[] = [
+  { days: 7, label: "1 hafta" },
+  { days: 30, label: "1 oy" },
+  { days: 90, label: "3 oy" },
+  { days: 180, label: "6 oy" },
+  { days: 365, label: "1 yil" },
+];
+
 interface Row {
   id: number;
   username: string;
@@ -247,12 +256,29 @@ function Users() {
                 <option value="bogcha">Bog‘cha</option>
                 <option value="admin">Admin</option>
               </select>
-              <button className="glass h-9 rounded-lg px-2.5 text-sm font-bold" onClick={() => change(u, { premiumDays: 30 }, "+30 kun premium")}>
-                +30 kun
-              </button>
-              <button className="glass h-9 rounded-lg px-2.5 text-sm font-bold" onClick={() => change(u, { premiumClear: true }, "premium olib tashlandi")}>
-                Premium ✕
-              </button>
+              {/* premium for a chosen time (added to what is left); the list resets to its title after a choice */}
+              <select
+                className="h-9 rounded-lg bg-brand px-2 text-sm font-bold text-white"
+                value=""
+                aria-label="Premium berish"
+                data-testid="admin-premium"
+                onChange={(e) => {
+                  const days = Number(e.target.value);
+                  if (days > 0) void change(u, { premiumDays: days }, `premium berildi: +${days} kun`);
+                }}
+              >
+                <option value="">💎 Premium berish</option>
+                {PREMIUM_CHOICES.map((c) => (
+                  <option key={c.days} value={c.days}>
+                    {c.label}
+                  </option>
+                ))}
+              </select>
+              {u.premium && (
+                <button className="glass h-9 rounded-lg px-2.5 text-sm font-bold" onClick={() => change(u, { premiumClear: true }, "premium olib tashlandi")}>
+                  Premium ✕
+                </button>
+              )}
               <button className="glass h-9 rounded-lg px-2.5 text-sm font-bold" onClick={() => change(u, { resetDevices: true }, "qurilmalar tozalandi")}>
                 Qurilmalar ✕
               </button>

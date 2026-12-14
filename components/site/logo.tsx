@@ -16,7 +16,7 @@ export function Logo({ className, compact }: { className?: string; compact?: boo
           <path d="M32 24v16M32 29L18 20M32 29l14-9M32 40l-9 14M32 40l9 14" />
         </g>
       </svg>
-      <span className={`text-[0.95rem] leading-tight tracking-tight ${compact ? "hidden sm:inline" : ""}`}>
+      <span className={`text-[0.95rem] leading-tight tracking-tight ${compact ? "hidden xl:inline" : ""}`}>
         Harakat <span className="text-gradient">o‘yinlari</span>
       </span>
     </Link>
