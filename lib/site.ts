@@ -9,6 +9,7 @@ export const BOT_URL = "https://t.me/moveandplay_bot";
  * Codes from Google Search Console and Yandex Webmaster ("HTML tag" / "meta tag" method; only the content="..." value). Not secret:
  * they are printed in the page. Empty = no tag. They must stay here after the check: both services look again from time to time.
  */
+// Google is confirmed by the file public/google072154cce5355bb6.html instead: keep it, Google checks it again from time to time
 export const GOOGLE_VERIFICATION = "";
 export const YANDEX_VERIFICATION = "";
 
