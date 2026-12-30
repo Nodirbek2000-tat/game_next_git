@@ -24,16 +24,16 @@ export interface Exercise {
 
 export const EXERCISES: Record<ExerciseId, Exercise> = {
   squat: { id: "squat", title: "O‘tirib-turish", icon: "🏋️", group: "kuch", kind: "reps", met: 5, how: "Oyoqlar yelka kengligida, son polga parallel bo‘lguncha o‘tiring.", target: 15, fullBody: true },
-  lunge: { id: "lunge", title: "Hamla", icon: "🤸", group: "kuch", kind: "reps", met: 4, how: "Bir oyoq bilan oldinga qadam, ikkala tizza 90° gacha bukiladi. Oyoqlar navbatma-navbat.", target: 12, fullBody: true },
+  lunge: { id: "lunge", title: "Hamla", icon: "🤸", group: "kuch", kind: "reps", met: 4, how: "Bir oyoq bilan oldinga qadam tashlab, ikkala tizzani 90° gacha buking. Oyoqlarni almashtirib turing.", target: 12, fullBody: true },
   jack: { id: "jack", title: "Yulduzcha sakrash", icon: "⭐", group: "kardio", kind: "reps", met: 8, how: "Sakrab oyoqlarni keng oching, qo‘llar tepada; keyin yig‘iling.", target: 25, fullBody: true },
-  knees: { id: "knees", title: "Tizza ko‘tarish", icon: "🏃", group: "kardio", kind: "reps", met: 8, how: "Joyida yuguring: tizza son balandligigacha ko‘tarilsin.", target: 30, fullBody: true },
+  knees: { id: "knees", title: "Tizza ko‘tarish", icon: "🏃", group: "kardio", kind: "reps", met: 8, how: "Turgan joyingizda yuguring: tizzani bel balandligigacha ko‘taring.", target: 30, fullBody: true },
   boks: { id: "boks", title: "Boks zarbasi", icon: "🥊", group: "kardio", kind: "reps", met: 7, how: "Mushtlar iyak oldida; navbatma-navbat yuz balandligida qarama-qarshi tomonga zarba bering.", target: 30, fullBody: false },
   tepaga: { id: "tepaga", title: "Qo‘lni tepaga cho‘zish", icon: "🙆", group: "kuch", kind: "reps", met: 4, how: "Mushtlar yelka oldida; ikki qo‘lni birga tepaga to‘liq ko‘taring va tushiring.", target: 15, fullBody: false },
   tirsak: { id: "tirsak", title: "Tizza–tirsak", icon: "🔄", group: "kardio", kind: "reps", met: 6, how: "Qo‘llar boshda; tizzani ko‘tarib qarama-qarshi tirsakka yaqinlashtiring, navbatma-navbat.", target: 20, fullBody: true },
   yonqadam: { id: "yonqadam", title: "Yon qadam", icon: "↔️", group: "kardio", kind: "reps", met: 6, how: "Sal o‘tirgan holda chapga va o‘ngga keng qadam tashlang.", target: 20, fullBody: true },
   yonoyoq: { id: "yonoyoq", title: "Oyoqni yonga ko‘tarish", icon: "🦵", group: "kuch", kind: "reps", met: 4, how: "Tik turing; oyoqni tekis holda yonga ko‘taring, navbatma-navbat.", target: 16, fullBody: true },
-  plank: { id: "plank", title: "Taxta (plank)", icon: "🧱", group: "kuch", kind: "hold", met: 4, how: "Kameraga yon tomon bilan turing: yelka, bel va tovon bir chiziqda.", target: 30, fullBody: true },
-  daraxt: { id: "daraxt", title: "Daraxt (yoga)", icon: "🌳", group: "yoga", kind: "hold", met: 2.5, how: "Bir oyoqda turing, ikkinchi tovon boshqa oyoq ichida, qo‘llar tepada.", target: 30, fullBody: true },
+  plank: { id: "plank", title: "Taxta (plank)", icon: "🧱", group: "kuch", kind: "hold", met: 4, how: "Kameraga yoningiz bilan yoting, tirsak va oyoq uchlariga tayaning: yelka, bel va tovon bir chiziqda bo‘lsin.", target: 30, fullBody: true },
+  daraxt: { id: "daraxt", title: "Daraxt (yoga)", icon: "🌳", group: "yoga", kind: "hold", met: 2.5, how: "Bir oyoqda turing, ikkinchi oyoq tovonini tayanch oyoqning ichki tomoniga tirang, qo‘llarni tepaga ko‘taring.", target: 30, fullBody: true },
   jangchi: { id: "jangchi", title: "Jangchi (yoga)", icon: "🧘", group: "yoga", kind: "hold", met: 3, how: "Oyoqlar keng, oldingi tizza bukilgan, qo‘llar yon tomonga tekis cho‘zilgan.", target: 30, fullBody: true },
   egilish: { id: "egilish", title: "Yonga egilish", icon: "🌙", group: "yoga", kind: "reps", met: 2.5, how: "Qo‘llarni tepaga ko‘tarib, chapga va o‘ngga egiling.", target: 12, fullBody: false },
 };

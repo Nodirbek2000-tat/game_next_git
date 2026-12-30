@@ -1,13 +1,17 @@
 import Link from "next/link";
 import { AccountNav } from "@/components/account/account-nav";
+import { KIDS_GAMES } from "@/lib/games";
 import { HeaderStart } from "./back-button";
 import { ThemeToggle } from "./theme-toggle";
+
+// only the slugs go to the browser, not the whole catalogue
+const KIDS_SLUGS = KIDS_GAMES.map((g) => g.slug);
 
 export function Header() {
   return (
     <header className="relative z-40">
       <div className="mx-auto flex max-w-[72rem] items-center gap-2 px-4 py-4 sm:gap-3 sm:px-8">
-        <HeaderStart />
+        <HeaderStart kidsSlugs={KIDS_SLUGS} />
         <div className="ml-auto flex items-center gap-1.5 sm:gap-2">
           {/* Fitnes / Bog‘cha / the account: shown by AccountNav (the sections only to a signed-in account) */}
           <AccountNav />

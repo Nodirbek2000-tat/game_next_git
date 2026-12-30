@@ -106,7 +106,7 @@ export const ALL_GAMES: GameInfo[] = [
     title: "Meva Ninja",
     icon: "🍉",
     short: "Qo‘llaringiz — qilich. Mevalarni kesing, bombaga tegmang!",
-    description: "Uchib chiqqan mevalarni qo‘l harakati bilan kesing. Bombaga tegsangiz — jon ketadi. 60 soniya.",
+    description: "Uchib chiqqan mevalarni qo‘l harakati bilan kesing. Bombaga tegsangiz, 30 ochko kamayadi. O‘yin 60 soniya davom etadi.",
     tip: "Qo‘llarni tez silkiting",
     rules: ["Mevani kesish uchun qo‘lni tez silting.", "Bombaga tegmang.", "Ketma-ket kesish kombo beradi."],
     bodyParts: ["qollar"],
@@ -228,7 +228,7 @@ export const ALL_GAMES: GameInfo[] = [
   {
     slug: "pufakchalar",
     title: "Pufakchalar",
-    icon: "🫧",
+    icon: "🧼",
     short: "Pufakchalarni qo‘lingiz bilan yoring — yulduz yig‘iladi.",
     description: "Ekranda rangli pufakchalar uchadi. Bolalar qo‘llari bilan tegib yorishadi, yulduzlar hammaga birga yig‘iladi.",
     tip: "Qo‘llarni ko‘tarib pufakchalarga tegining",

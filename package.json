@@ -11,7 +11,8 @@
     "test:watch": "vitest",
     "test:e2e": "playwright test",
     "typecheck": "tsc --noEmit",
-    "assets:optimize": "node scripts/optimize-assets.mjs"
+    "assets:optimize": "node scripts/optimize-assets.mjs",
+    "seo:images": "node scripts/seo-images.mjs"
   },
   "dependencies": {
     "@mediapipe/tasks-vision": "^1.1.1",

@@ -391,7 +391,7 @@ function bestSide(lm: ArrayLike<Lm>): [Lm, Lm, Lm, Lm] {
 export class PlankAnalyser extends HoldAnalyser {
   protected check(lm: ArrayLike<Lm>): { good: boolean; cue: string | null } {
     const [sh, hip, knee, ank] = bestSide(lm);
-    if (!seen(sh, hip, ank)) return { good: false, cue: "Kameraga yon tomon bilan turing — butun tana ko‘rinsin" };
+    if (!seen(sh, hip, ank)) return { good: false, cue: "Kameraga yoningiz bilan yoting — butun tana ko‘rinsin" };
     const len = Math.hypot(sh.x - ank.x, sh.y - ank.y);
     if (len < 1 || Math.abs(sh.y - ank.y) > len * 0.6) return { good: false, cue: "Polga yoting: tirsak va oyoq uchlariga tayaning" };
     const body = angle(sh, hip, ank);
@@ -415,9 +415,9 @@ export class TreeAnalyser extends HoldAnalyser {
     const lifted = lm[27].y < lm[28].y ? 27 : 28;
     const stand = lifted === 27 ? 28 : 27;
     const rise = (lm[stand].y - lm[lifted].y) / scale;
-    if (rise < 0.5) return { good: false, cue: "Bir oyoqni ko‘tarib, tovonni ikkinchi oyoq ichiga qo‘ying" };
+    if (rise < 0.5) return { good: false, cue: "Bir oyoqni ko‘tarib, tovonini tayanch oyoqning ichki tomoniga qo‘ying" };
     const standKnee = stand === 27 ? lm[25] : lm[26];
-    if (Math.abs(lm[lifted].x - standKnee.x) / scale > 1.1) return { good: false, cue: "Tovonni tizza yoki son ichiga qo‘ying" };
+    if (Math.abs(lm[lifted].x - standKnee.x) / scale > 1.1) return { good: false, cue: "Tovonni tizza yoki sonning ichki tomoniga qo‘ying" };
     if (!seen(lm[15], lm[16], lm[0]) || lm[15].y > lm[0].y || lm[16].y > lm[0].y) return { good: false, cue: "Qo‘llarni boshdan yuqori ko‘taring" };
     return { good: true, cue: null };
   }

@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
+import { NO_INDEX } from "@/lib/seo/metadata";
 import SettingsForm from "./SettingsForm";
 
 export const metadata: Metadata = {
   title: "Sozlamalar",
   description: "Kamera, ovoz, grafika sifati, chapaqay va bolalar rejimi, sezgirlik.",
+  robots: NO_INDEX,
 };
 
 export default function SettingsPage() {

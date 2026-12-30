@@ -10,6 +10,7 @@
   --card-solid: #ffffff;
   --line: rgba(60, 40, 140, 0.14);
   --brand: #7c3aed;
+  --link: var(--brand);
   --brand-fg: #ffffff;
   --aqua: #0e7490;
   --hot: #db2777;
@@ -26,6 +27,7 @@
   --card-solid: #171233;
   --line: rgba(170, 150, 255, 0.18);
   --brand: #8b5cf6;
+  --link: #a78bfa;
   --brand-fg: #ffffff;
   --aqua: #22d3ee;
   --hot: #f472b6;
@@ -44,6 +46,7 @@
     --card-solid: #171233;
     --line: rgba(170, 150, 255, 0.18);
     --brand: #8b5cf6;
+    --link: #a78bfa;
     --aqua: #22d3ee;
     --hot: #f472b6;
     --glow: rgba(139, 92, 246, 0.45);
@@ -61,6 +64,7 @@
   --color-solid: var(--card-solid);
   --color-line: var(--line);
   --color-brand: var(--brand);
+  --color-link: var(--link);
   --color-brand-fg: var(--brand-fg);
   --color-aqua: var(--aqua);
   --color-hot: var(--hot);
@@ -110,6 +114,9 @@ body {
 }
 .glow-btn:hover { filter: brightness(1.1); }
 
+/* The part of a page that waits for the account: with a saved account it will fill the screen, so the text below must not jump. */
+html[data-acc] .need-login[aria-busy="true"] { min-height: 100dvh; }
+
 /* Soft single-accent atmosphere behind the entry screen. */
 .aurora {
   background:
@@ -119,14 +126,18 @@ body {
 
 /* Entry cards: tinted halo + a single play button, both driven by --c (game colour). */
 .game-card { transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.3s, border-color 0.3s; }
-.game-card:hover, .game-card:focus-visible {
+/* The title's link stretched over its whole card (the card is position: relative); small links on the card lie above it (z-index 2). */
+.card-link::after { content: ""; position: absolute; inset: 0; z-index: 1; }
+.card-link:focus-visible { outline: none; }
+.card-link:focus-visible::after { outline: 3px solid var(--brand); outline-offset: -3px; }
+.game-card:hover, .game-card:has(.card-link:focus-visible) {
   transform: translateY(-6px);
   border-color: color-mix(in srgb, var(--c) 55%, var(--line));
   box-shadow: 0 30px 60px -30px var(--c);
 }
 .game-card:active { transform: scale(0.985); }
 .game-card-glow { background: var(--c); opacity: 0.22; transition: opacity 0.3s; }
-.game-card:hover .game-card-glow, .game-card:focus-visible .game-card-glow { opacity: 0.45; }
+.game-card:hover .game-card-glow, .game-card:has(.card-link:focus-visible) .game-card-glow { opacity: 0.45; }
 .game-card-go { background: linear-gradient(110deg, #7c3aed, #ec4899); box-shadow: 0 10px 26px -10px var(--glow); transition: transform 0.3s; }
 .game-card:hover .game-card-go { transform: scale(1.12); }
 

@@ -23,7 +23,7 @@ export const PROMPTS: Record<PromptId, Prompt> = {
   dance: { text: "Raqsga tushamiz!", icon: "💃" },
   bravo: { text: "Barakalla!", icon: "🌟" },
   again: { text: "Yana bir bor!", icon: "🔁" },
-  pop: { text: "Pufakchalarni yoring!", icon: "🫧" },
+  pop: { text: "Pufakchalarni yoring!", icon: "🧼" },
   fish: { text: "Baliqchalarni tuting!", icon: "🐟" },
 };
 

@@ -51,7 +51,8 @@ function save(key: string, data: unknown): void {
     /* storage blocked */
   }
 }
-const DEFAULT_CONFIG: SiteConfig = { freeGames: ["meva-ninja", "pufakchalar", "fitnes"], monthlyPrice: 0, bogchaPhone: "", botUsername: "moveandplay_bot" };
+/** until /api/config has answered; the real values are set in the admin panel */
+const DEFAULT_CONFIG: SiteConfig = { freeGames: ["meva-ninja", "pufakchalar", "poyga"], monthlyPrice: 0, bogchaPhone: "", botUsername: "moveandplay_bot" };
 
 export function getToken(): string | null {
   try {

@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { SignIn } from "@/components/account/sign-in";
+import { NO_INDEX } from "@/lib/seo/metadata";
 
 export const metadata: Metadata = {
   title: "Kirish",
   description: "Akkauntga kirish: Telegram orqali yoki login va parol bilan.",
-  alternates: { canonical: "/kirish" },
+  robots: NO_INDEX,
 };
 
 export default function SignInPage() {

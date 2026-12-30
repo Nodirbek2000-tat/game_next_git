@@ -143,12 +143,11 @@ test("denied inside an in-app browser (Telegram) explains how to open the system
   await ctx.close();
 });
 
-test("unknown or unreleased game shows a friendly screen", async ({ page }) => {
-  await page.goto("/play/yoq-oyin");
-  await expect(page.getByTestId("play-notice")).toContainText("topilmadi");
-  await page.goto("/play/boks");
-  await expect(page.getByTestId("play-notice")).toContainText("topilmadi");
-  await expect(page.getByRole("link", { name: /Boshqa o‘yinlar/ })).toHaveAttribute("href", "/oyinlar");
+test("unknown game: a real 404 with a friendly page that leads to the games", async ({ page }) => {
+  const res = await page.goto("/play/yoq-oyin");
+  expect(res?.status()).toBe(404);
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("topilmadi");
+  await expect(page.locator("main").getByRole("link", { name: "O‘yinlar" })).toHaveAttribute("href", "/oyinlar");
 });
 
 test("hand dwell: holding the raised hand over a button presses it (no mouse)", async ({ page }) => {

@@ -12,13 +12,13 @@ const GATE = process.env.NODE_ENV === "production" && process.env.NEXT_PUBLIC_RE
 function Sections() {
   return (
     <>
-      <Link href="/fitnes" className={pill} data-testid="nav-fitnes">
+      <Link href="/fitnes" aria-label="Fitnes" className={pill} data-testid="nav-fitnes">
         <span aria-hidden="true">💪</span> <span className="hidden sm:inline">Fitnes</span>
       </Link>
-      <Link href="/bogcha" className={pill} data-testid="nav-bogcha">
+      <Link href="/bogcha" aria-label="Bog‘cha" className={pill} data-testid="nav-bogcha">
         <span aria-hidden="true">🐰</span> <span className="hidden sm:inline">Bog‘cha</span>
       </Link>
-      <Link href="/play/kulolchilik" className={pill} data-testid="nav-hunar" title="Hunarmandchilik">
+      <Link href="/play/kulolchilik" className={pill} data-testid="nav-hunar" title="Hunarmandchilik" aria-label="Hunarmandchilik">
         <span aria-hidden="true">🏺</span> <span className="hidden lg:inline">Hunarmandchilik</span>
       </Link>
     </>
@@ -36,7 +36,7 @@ export function AccountNav() {
     return (
       <>
         {!GATE && <Sections />}
-        <Link href="/kirish" className={pill} data-testid="nav-signin">
+        <Link href="/kirish" aria-label="Kirish" className={pill} data-testid="nav-signin">
           <span aria-hidden="true">🔑</span> <span className="hidden sm:inline">Kirish</span>
         </Link>
       </>
@@ -45,11 +45,11 @@ export function AccountNav() {
     <>
       <Sections />
       {me.isAdmin && (
-        <Link href="/boshqaruv" className={pill} data-testid="nav-admin" style={{ borderColor: "#f59e0b88" }}>
+        <Link href="/boshqaruv" aria-label="Admin" className={pill} data-testid="nav-admin" style={{ borderColor: "#f59e0b88" }}>
           <span aria-hidden="true">🛠</span> <span className="hidden sm:inline">Admin</span>
         </Link>
       )}
-      <Link href="/profil" className={pill} data-testid="nav-profile" title={me.name}>
+      <Link href="/profil" className={pill} data-testid="nav-profile" title={me.name} aria-label={me.name}>
         <span aria-hidden="true">{me.premium ? "💎" : "👤"}</span>
         <span className="hidden max-w-32 truncate sm:inline">{me.name}</span>
       </Link>

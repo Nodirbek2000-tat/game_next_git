@@ -2,13 +2,15 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { AccessNote } from "@/components/account/access-note";
 import { EXERCISE_LIST, EXERCISES } from "@/lib/fitness/exercises";
 import { addDays, dayKey, LEVEL_LABEL, planFor, planKcal, planMinutes, weekdayName, type DayPlan, type Level } from "@/lib/fitness/plan";
 import { emptyData, lastWeek, loadFitness, saveFitness, streak, type FitnessData } from "@/lib/fitness/store";
 
 const GREEN = "#34d399";
 
-/** /fitnes: today's plan first (one big button), then the numbers, tomorrow, every exercise and the two settings. All data is local. */
+/** The personal part of /fitnes: today's plan first (one big button), then the numbers, tomorrow, every exercise and the two settings.
+ * All data is local. The page's title and the public texts are in app/(site)/fitnes/page.tsx. */
 export function FitnessHome() {
   const [data, setData] = useState<FitnessData>(emptyData);
   const [now, setNow] = useState<Date | null>(null);
@@ -24,7 +26,7 @@ export function FitnessHome() {
   };
 
   // the date and the saved data exist only in the browser: nothing day-specific is rendered before they are read
-  if (!now) return <div className="mx-auto min-h-[70dvh] max-w-[48rem]" aria-busy="true" />;
+  if (!now) return <div className="mx-auto min-h-[100dvh] max-w-[48rem]" aria-busy="true" />;
   const today = now;
   const plan = planFor(today, data.level);
   const tomorrow = planFor(addDays(today, 1), data.level);
@@ -35,12 +37,9 @@ export function FitnessHome() {
   const ready = true;
 
   return (
-    <div className="mx-auto max-w-[48rem] px-5 pb-14 pt-6 sm:px-8 sm:pt-10">
-      <h1 className="font-display text-[clamp(2.4rem,7vw,4.2rem)] font-extrabold leading-tight tracking-tight">Fitnes</h1>
-      <p className="mt-2 text-lg font-medium text-muted">Kamera sanaydi, tekshiradi va kaloriyani hisoblaydi.</p>
-
+    <div>
       {/* today */}
-      <section className="glass mt-6 rounded-[2rem] p-5 sm:p-7" style={{ boxShadow: `0 24px 60px -30px ${GREEN}` }} data-testid="fitness-today">
+      <section className="glass rounded-[2rem] p-5 sm:p-7" style={{ boxShadow: `0 24px 60px -30px ${GREEN}` }} data-testid="fitness-today">
         <div className="flex items-baseline justify-between gap-3">
           <span className="text-sm font-bold uppercase tracking-wider text-muted">Bugun{ready ? ` · ${weekdayName(today)}` : ""}</span>
           {log?.planDone && <span className="text-sm font-bold" style={{ color: GREEN }}>✓ Bajarildi</span>}
@@ -61,6 +60,7 @@ export function FitnessHome() {
         >
           ▶ {log?.planDone ? "Yana bir marta" : "Boshlash"}
         </Link>
+        <AccessNote slug="fitnes" />
       </section>
 
       {/* numbers */}

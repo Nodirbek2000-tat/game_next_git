@@ -51,7 +51,8 @@ export function PremiumPage() {
         )}
 
         <section className="mt-8 rounded-[2rem] border border-[var(--line)] p-6 shadow-[0_30px_80px_-40px_var(--glow)] sm:p-8" style={{ background: "var(--card-solid)" }}>
-          <div className="flex items-baseline gap-2">
+          {/* the price comes from the admin panel: nothing is said before it has loaded */}
+          <div className="flex min-h-[clamp(2.8rem,11vw,4rem)] items-baseline gap-2">
             {config.monthlyPrice > 0 ? (
               <>
                 <span className="font-display text-[clamp(2.8rem,11vw,4rem)] font-extrabold leading-none" data-testid="premium-price">
@@ -60,7 +61,7 @@ export function PremiumPage() {
                 <span className="text-lg font-semibold text-muted">so‘m / oy</span>
               </>
             ) : (
-              <span className="font-display text-3xl font-extrabold">Narx tez orada</span>
+              ready && <span className="font-display text-3xl font-extrabold">Narx tez orada</span>
             )}
           </div>
           <ul className="mt-6 grid gap-3">
@@ -83,7 +84,7 @@ export function PremiumPage() {
           {ready && !me && (
             <p className="mt-4 text-center text-sm font-semibold text-muted">
               Avval{" "}
-              <Link href="/kirish?next=/premium" className="font-bold text-brand underline">
+              <Link href="/kirish?next=/premium" className="font-bold text-link underline">
                 akkauntga kiring
               </Link>{" "}
               — premium shu akkauntga yoziladi.
@@ -101,7 +102,7 @@ export function PremiumPage() {
           ))}
         </ol>
 
-        {free.length > 0 && <p className="mt-10 text-center text-sm font-medium text-muted">Bepul: {free.join(", ")}</p>}
+        {ready && free.length > 0 && <p className="mt-10 text-center text-sm font-medium text-muted">Bepul: {free.join(", ")}</p>}
         <p className="mt-2 text-center text-sm font-medium text-muted">
           Bog‘cha yoki maktab uchun (10 ta qurilmagacha):{" "}
           {config.bogchaPhone ? (

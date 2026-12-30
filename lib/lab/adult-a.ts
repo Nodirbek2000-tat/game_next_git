@@ -5,7 +5,7 @@ export const GAMES: GameInfo[] = [
   {
     slug: "arqon",
     title: "Arqon sakrash",
-    icon: "🪢",
+    icon: "🤸",
     short: "Arqon oyoq ostidan o‘tadi — o‘z vaqtida sakrang.",
     description:
       "Arqon sizning atrofingizda aylanadi: boshingiz ustidan, oyoqlaringiz ostidan o‘tadi va tobora tezlashadi. Oyoq ostiga kelganda sakrang. Ketma-ket sakrashlar ko‘proq ochko beradi, uch marta tegsa — o‘yin tugaydi.",
@@ -76,15 +76,15 @@ export const GAMES: GameInfo[] = [
     slug: "yulduzcha",
     title: "Yulduzcha mashqi",
     icon: "⭐",
-    short: "Ritm bilan yulduzcha sakrashlar: har 10 soniyada nishon.",
+    short: "Ritm bilan yulduzcha sakrang: har 10 soniyada 5–8 marta.",
     description:
-      "Qo‘llarni tepaga ko‘tarib, oyoqlarni kerib sakrang, keyin yana yig‘iling — bu bitta takror. Oltita bosqichning har biri 10 soniya, har birida nishon bor.",
+      "Qo‘llarni tepaga ko‘tarib, oyoqlarni kerib sakrang, keyin yana yig‘iling — bu bitta takror. Oltita bosqichning har biri 10 soniya, har birida 5–8 marta takrorlash kerak.",
     tip: "Ritmga amal qiling: OCHIL — YIG‘IL",
     rules: [
       "Qo‘llar tepada va oyoqlar keng — OCHIL.",
       "Qo‘llar pastda va oyoqlar juft — YIG‘IL.",
       "Ochilib, yig‘ilsangiz — bitta takror.",
-      "Har bosqichda nishon sonini bajaring.",
+      "Har bosqichda 5–8 marta takrorlashga ulguring.",
     ],
     bodyParts: ["butun-tana"],
     difficulty: "oson",
@@ -99,7 +99,7 @@ export const GAMES: GameInfo[] = [
     slug: "voleybol",
     title: "Voleybol",
     icon: "🏐",
-    short: "To‘pni qo‘l va bosh bilan havoda ushlab turing.",
+    short: "To‘pni qo‘l va bosh bilan tepaga uring, yerga tushirmang.",
     description:
       "To‘p og‘irlik kuchi, havo qarshiligi va aylanish bilan uchadi. Uni qo‘llaringiz yoki boshingiz bilan tepaga uring: qo‘lni qancha kuchli siltasangiz, to‘p shuncha baland ketadi va qo‘l harakati tomonga og‘adi. To‘r chizig‘idan baland urilgan zarba qo‘shimcha ochko beradi. Vaqt o‘tgan sari to‘p kichrayadi, tezroq tushadi va shamol esadi. Uch marta tushirib yuborsangiz, o‘yin tugaydi.",
     tip: "Qo‘lni to‘p tomon tez siltang",

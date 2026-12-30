@@ -9,7 +9,7 @@ export function GameGrid({ games, delay = 0 }: { games: GameInfo[]; delay?: numb
   const free = useAccount((s) => s.config.freeGames);
   const sorted = [...games].sort((a, b) => Number(!free.includes(a.slug)) - Number(!free.includes(b.slug)));
   return (
-    <ul className="grid gap-4 sm:grid-cols-3 sm:gap-5">
+    <ul className="grid grid-cols-1 gap-4 sm:grid-cols-3 sm:gap-5">
       {sorted.map((g, i) => (
         <li key={g.slug} className="rise" style={{ animationDelay: `${delay + i * 0.06}s` }}>
           <GameCard game={g} />

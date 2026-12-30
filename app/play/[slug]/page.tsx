@@ -1,6 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import { Suspense } from "react";
 import { GAMES, getGame } from "@/lib/games";
+import { OG_HEIGHT, OG_WIDTH, ogImage } from "@/lib/seo/images";
+import { NO_INDEX, OG_BASE } from "@/lib/seo/metadata";
 import PlayClient from "./PlayClient";
 
 export function generateStaticParams(): { slug: string }[] {
@@ -13,10 +15,13 @@ export const viewport: Viewport = { width: "device-width", initialScale: 1, maxi
 export async function generateMetadata({ params }: PageProps<"/play/[slug]">): Promise<Metadata> {
   const { slug } = await params;
   const game = getGame(slug);
+  if (!game) return { title: "O‘yin", robots: NO_INDEX };
   return {
-    title: game ? `${game.title} — o‘ynash` : "O‘yin",
-    description: game?.short,
-    robots: { index: false },
+    title: `${game.title} — o‘ynash`,
+    description: game.short,
+    // searches lead to /oyin/<slug>; this address is what players send to each other, so it still has the game's own picture
+    robots: NO_INDEX,
+    ...(!game.hidden && { openGraph: { ...OG_BASE, images: [{ url: ogImage(game.slug), width: OG_WIDTH, height: OG_HEIGHT, alt: game.title }] } }),
   };
 }
 

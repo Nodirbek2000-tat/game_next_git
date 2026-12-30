@@ -1,22 +1,83 @@
-import type { Metadata } from "next";
 import Link from "next/link";
+import { Faq, TEXT_LINK, type FaqItem } from "@/components/seo/faq";
+import { JsonLd } from "@/components/seo/json-ld";
+import { Steps, type Step } from "@/components/seo/steps";
 import { GameGrid } from "@/components/site/game-grid";
 import { HeroScene } from "@/components/site/hero-scene";
 import { MAIN_GAMES } from "@/lib/games";
+import { siteJsonLd } from "@/lib/seo/json-ld";
+import { pageMetadata } from "@/lib/seo/metadata";
+import { BRAND_NAME, SITE_NAME } from "@/lib/site";
 
-export const metadata: Metadata = {
-  title: { absolute: "Harakat o‘yinlari — tanangiz bilan o‘ynang" },
-  alternates: { canonical: "/" },
-};
+export const metadata = pageMetadata({
+  title: { absolute: `Kamera bilan o‘ynaladigan harakat o‘yinlari | ${BRAND_NAME}` },
+  description:
+    "Onlayn harakat o‘yinlari: kamerani yoqing va o‘yinni qo‘l, oyoq va butun tana bilan boshqaring. Pult kerak emas, brauzerda ochiladi. Bolalar va kattalar uchun.",
+  path: "/",
+  image: "home",
+  imageAlt: `${BRAND_NAME} — ${SITE_NAME}`,
+});
+
+const STEPS: Step[] = [
+  { title: "O‘yinni tanlang", text: "O‘yinlar brauzerda ochiladi, ilova o‘rnatish shart emas." },
+  { title: "Kamerani yoqing", text: "Telefon, planshet yoki noutbuk kamerasi kifoya." },
+  { title: "Harakat qiling", text: "Qo‘l, oyoq va butun tanangiz o‘yinni boshqaradi." },
+];
+
+const FOR_TWO = MAIN_GAMES.filter((g) => g.twoPlayers)
+  .map((g) => g.title)
+  .join(" va ");
+
+const FAQ: FaqItem[] = [
+  {
+    q: "O‘ynash uchun pult yoki boshqa qurilma kerakmi?",
+    a: "Yo‘q. Kamerali telefon, planshet yoki kompyuter va brauzer yetarli: kamera harakatingizni ko‘radi, o‘yin esa shu harakat bilan boshqariladi.",
+  },
+  {
+    q: "Kamera tasviri biror joyga yuboriladimi?",
+    a: "Yo‘q. Tasvir faqat qurilmangizning o‘zida tahlil qilinadi, serverga yuborilmaydi.",
+  },
+  {
+    q: "O‘yinlar bepulmi?",
+    a: (
+      <>
+        Bir nechta o‘yin bepul va ro‘yxatdan o‘tmasdan ochiladi. Qolganlari{" "}
+        <Link href="/premium" className={TEXT_LINK}>
+          Premium obuna
+        </Link>{" "}
+        bilan ochiladi.
+      </>
+    ),
+  },
+  {
+    q: "O‘yinni yuklab olish kerakmi?",
+    a: "Yo‘q, u brauzerda ochiladi. Xohlasangiz, saytni telefon yoki kompyuteringizga ilova sifatida o‘rnatib olishingiz mumkin.",
+  },
+  {
+    q: "Ikki kishi birga o‘ynay oladigan o‘yinlar bormi?",
+    a: (
+      <>
+        Ha: {FOR_TWO} o‘yinlarini ikki kishi birga o‘ynaydi.{" "}
+        <Link href="/bogcha" className={TEXT_LINK}>
+          Bog‘cha o‘yinlarida
+        </Link>{" "}
+        esa 2–5 bola birga qatnashadi.
+      </>
+    ),
+  },
+];
 
 export default function Home() {
   return (
     <section className="relative isolate overflow-x-clip">
+      <JsonLd data={siteJsonLd} />
       <div aria-hidden="true" className="aurora pointer-events-none absolute inset-x-0 -top-24 -z-10 h-[40rem]" />
       <div className="mx-auto flex max-w-[72rem] flex-col px-5 pb-10 pt-6 sm:px-8 sm:pt-10 lg:pt-14">
         <div className="grid items-center gap-2 lg:grid-cols-[1.15fr_0.85fr]">
-          <div className="rise text-center lg:text-left">
+          {/* no entrance animation here: the largest text of the page must be visible in the first frame */}
+          <div className="text-center lg:text-left">
             <h1 className="font-display text-[clamp(2.6rem,7.4vw,5.75rem)] font-extrabold leading-[1.02] tracking-tight">
+              <span className="mb-3 block text-[clamp(1rem,2vw,1.35rem)] font-bold leading-snug tracking-normal text-brand">Kamera bilan o‘ynaladigan harakat o‘yinlari</span>{" "}
               Tanangiz — <span className="text-gradient">pult.</span>
             </h1>
             <p className="mt-4 text-[clamp(1.1rem,2.2vw,1.5rem)] font-medium text-muted">Kamerani yoqing va o‘ynang.</p>
@@ -53,12 +114,18 @@ export default function Home() {
           <GameGrid games={MAIN_GAMES} delay={0.18} />
         </div>
 
-        <div className="rise mt-6 flex justify-center" style={{ animationDelay: "0.4s" }}>
+        <div className="rise mt-6 flex flex-wrap justify-center gap-3" style={{ animationDelay: "0.4s" }}>
+          <Link
+            href="/oyinlar"
+            className="glass inline-flex min-h-14 items-center gap-3 rounded-3xl px-7 py-3 text-lg font-extrabold transition-transform hover:-translate-y-0.5 active:scale-95"
+          >
+            <span aria-hidden="true" className="text-3xl">🎮</span> Barcha o‘yinlar
+          </Link>
           <Link
             href="/bogcha"
             className="glass inline-flex min-h-14 items-center gap-3 rounded-3xl px-7 py-3 text-lg font-extrabold transition-transform hover:-translate-y-0.5 active:scale-95"
           >
-            <span aria-hidden="true" className="text-3xl">🐰🐸</span> Bog‘cha uchun o‘yinlar
+            <span aria-hidden="true" className="shrink-0 whitespace-nowrap text-3xl">🐰🐸</span> Bog‘cha uchun o‘yinlar
           </Link>
         </div>
 
@@ -69,6 +136,12 @@ export default function Home() {
           </svg>
           Kamera tasviri qurilmangizdan chiqmaydi
         </p>
+
+        <section className="mt-16">
+          <h2 className="text-center font-display text-2xl font-extrabold tracking-tight sm:text-3xl">Qanday ishlaydi</h2>
+          <Steps steps={STEPS} className="mx-auto mt-6 max-w-md md:max-w-none md:grid-cols-3" />
+        </section>
+        <Faq items={FAQ} />
       </div>
     </section>
   );
