@@ -1,4 +1,4 @@
-// Shrinks the downloaded assets of the games that ship heavy art (Shahar simulyatori = poyga, Baliq ovi = baliq-ovi).
+// Shrinks the downloaded assets of the games that ship heavy art (Shahar simulyatori = poyga, Baliq ovi = baliq-ovi, Ajina ovi = ajina).
 //
 //   npm run assets:optimize                 everything
 //   npm run assets:optimize -- textures     only textures   (also: models, hdr, audio)
@@ -33,7 +33,7 @@ import { dedup, listTextureSlots, prune, quantize, reorder, resample, weld } fro
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const SRC = join(ROOT, "assets-src");
 const PUB = join(ROOT, "public");
-const GAMES = ["poyga", "baliq-ovi"];
+const GAMES = ["poyga", "baliq-ovi", "ajina"];
 
 // ---------------------------------------------------------------- settings
 

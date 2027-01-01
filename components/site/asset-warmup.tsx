@@ -15,7 +15,8 @@ export function AssetWarmup() {
   useEffect(() => {
     void registerAssetCache();
     trackVisitOnce();
-    if (path.startsWith("/play/")) return;
+    // (the /arcade games use the rear camera and no body tracking: nothing to warm)
+    if (path.startsWith("/play/") || path.startsWith("/arcade/")) return;
     return warmWhenIdle(path.startsWith("/bogcha") ? "movenet" : "mediapipe");
   }, [path]);
   return null;
