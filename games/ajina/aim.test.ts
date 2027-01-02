@@ -1,7 +1,9 @@
 import { Euler, Quaternion, Vector3 } from "three";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Aim, deviceQuat } from "./aim";
-import type { Quat, Vec3 } from "./config";
+import { BodyDodge } from "./body-dodge";
+import type { BodyMove, Quat, Vec3 } from "./config";
+import { duck, stepAside, turn, type Trace } from "./motion-traces";
 
 const RAD = Math.PI / 180;
 type Row = [number, number, number];
@@ -388,112 +390,85 @@ describe("Aim with the finger", () => {
   });
 });
 
+// what counts as a dodge: body-dodge.test.ts. Here only the way there: events -> Aim -> takeDodge()
 describe("dodge", () => {
-  const G = 9.81;
-  const send = (acceleration: Vec3 | null, accelerationIncludingGravity: Partial<Record<keyof Vec3, number | null>>): void => {
-    window.dispatchEvent(Object.assign(new Event("devicemotion"), { acceleration, accelerationIncludingGravity }));
-  };
-  /** landscape, top to the left: up = x, so gravity reads +x, the right side of the picture is -y, towards the player +z */
-  const move = (side: number, back = 0, up = 0, plain = true, sign = 1): void => {
-    const a = { x: sign * up, y: sign * -side, z: sign * back };
-    send(plain ? a : null, { x: a.x + sign * G, y: a.y, z: a.z });
-  };
-  /** `acc` is asked once per sample: seconds -> sideways acceleration */
-  const run = (seconds: number, acc: (t: number) => number, plain = true, sign = 1, hz = 60): void => {
-    for (let i = 0; i < seconds * hz; i++) {
-      vi.advanceTimersByTime(1000 / hz);
-      move(acc(i / hz), 0, 0, plain, sign);
-    }
-  };
-  beforeEach(() => {
-    android();
-    void aim.start();
-    run(0.5, () => 0);
-  });
-
-  it.each([
-    ["Android, right", 5, true, 1, 60],
-    ["Android, left", -5, true, 1, 60],
-    ["a slow sensor", 5, true, 1, 20],
-    ["iPhone (opposite signs)", 5, true, -1, 60],
-    ["only the acceleration with gravity", 5, false, 1, 60],
-    ["only that one, opposite sign", -5, false, -1, 60],
-  ])("a step aside: %s", (_name, acc, plain, sign, hz) => {
+  const SEEDS = [300_000, 300_001, 300_002, 300_003];
+  /** both sensors as the browser sends them; what takeDodge() said after every event */
+  const feel = ({ samples }: Trace, hold: Hold): (BodyMove | null)[] => {
     aim.stop();
+    screenOrientation.angle = hold;
     void aim.start();
-    run(0.5, () => 0, plain, sign, hz);
-    run(0.2, () => acc, plain, sign, hz);
-    expect(aim.takeDodge()).toBe(true);
-    expect(aim.takeDodge()).toBe(false);
-  });
-
-  it("not: a weak or short push, forwards, up, the vibration motor", () => {
-    run(0.5, () => 2.8);
-    run(0.04, () => 15);
-    expect(aim.takeDodge()).toBe(false);
-    for (let i = 0; i < 20; i++) {
-      vi.advanceTimersByTime(16);
-      move(0, 9, 6);
-    }
-    expect(aim.takeDodge()).toBe(false);
-    // the vibration motor
-    run(0.5, (t) => (Math.round(t * 60) % 2 ? 11 : -11));
-    run(0.5, (t) => 12 * Math.sin(t * 2 * Math.PI * 187));
-    expect(aim.takeDodge()).toBe(false);
-  });
-
-  it("one dodge per step: pause 0.7 s, forgotten after 0.35 s", () => {
-    run(0.1, () => 5);
-    expect(aim.takeDodge()).toBe(true);
-    run(0.15, () => -6);
-    expect(aim.takeDodge()).toBe(false);
-    run(0.6, () => 0);
-    run(0.1, () => -6);
-    expect(aim.takeDodge()).toBe(true);
-    run(0.8, () => 0);
-    run(0.1, () => 6);
-    vi.advanceTimersByTime(400);
-    expect(aim.takeDodge()).toBe(false);
-  });
-
-  it("not: looking straight up (there is no sideways), events without numbers", () => {
-    for (let i = 0; i < 90; i++) {
-      vi.advanceTimersByTime(16);
-      send({ x: 6, y: 6, z: 0 }, { x: 6, y: 6, z: -G });
-    }
-    send(null, { x: null, y: null, z: null });
-    window.dispatchEvent(new Event("devicemotion"));
-    expect(aim.takeDodge()).toBe(false);
-  });
-
-  /** the phone on an arm around the turning player: the whole movement, both sensors */
-  const swing = (angle: number, seconds: number, arm: number): boolean => {
-    for (let i = 0; i < (seconds + 0.4) * 60; i++) {
-      vi.advanceTimersByTime(1000 / 60);
-      const s = Math.min(1, i / 60 / seconds);
-      const omega = ((angle * RAD) / seconds) * 30 * s * s * (1 - s) * (1 - s);
-      const alpha = ((angle * RAD) / seconds ** 2) * (60 * s - 180 * s * s + 120 * s * s * s);
-      move(alpha * arm, omega * omega * arm);
-      look(angle * ease(s), -5);
-      if (aim.takeDodge()) return true;
-    }
-    return false;
+    return samples.map((s, i) => {
+      vi.advanceTimersByTime((s.t - (samples[i - 1]?.t ?? 0)) * 1000);
+      orient([s.orientation.alpha, s.orientation.beta, s.orientation.gamma]);
+      window.dispatchEvent(Object.assign(new Event("devicemotion"), s));
+      return aim.takeDodge();
+    });
   };
-  it("turning quickly is not a dodge, although the phone flies sideways on the arm", () => {
-    look(0, -5);
-    for (const arm of [0.35, 0.5, 0.6]) {
-      for (const seconds of [0.3, 0.45, 0.7, 1]) {
-        for (const angle of [45, 90, -150]) expect(swing(angle, seconds, arm), `${angle} deg, ${seconds} s, ${arm} m`).toBe(false);
+  const told = (t: Trace, hold: Hold): BodyMove | undefined => feel(t, hold).find((m) => m !== null) ?? undefined;
+  beforeEach(android);
+
+  it.each(HOLDS)("screen angle %i: left, right and down on both platforms, with and without a gyroscope", (angle) => {
+    for (const seed of SEEDS) {
+      for (const platform of ["android", "ios"] as const) {
+        for (const gyro of [true, false]) {
+          const o = { seed, platform, angle, gyro, pitch: 10 };
+          expect(told(stepAside({ ...o, distance: 0.4, seconds: 0.4 }), angle)).toBe("right");
+          expect(told(stepAside({ ...o, distance: -0.4, seconds: 0.4 }), angle)).toBe("left");
+          expect(told(duck({ ...o, depth: 0.35, seconds: 0.4 }), angle)).toBe("down");
+        }
       }
     }
   });
 
-  it("a real step while aiming is one, also with a small turn in it", () => {
-    for (let i = 0; i < 12; i++) {
-      vi.advanceTimersByTime(1000 / 60);
-      move(6);
-      look(i * 0.5, -5);
+  it.each([
+    ["with", true, 0.05],
+    // it has to guess what is gravity: worse, but far from a dodge in every turn
+    ["without", false, 0.15],
+  ])("%s a gyroscope: turning quickly is none, although the phone flies sideways on the arms", (_name, gyro, most) => {
+    const n = 90;
+    let wrong = 0;
+    for (let i = 0; i < n; i++) {
+      const angle = HOLDS[i % 3];
+      if (told(turn({ seed: SEEDS[0] + i, angle, gyro, degrees: i % 2 ? 120 : -120, seconds: 0.5 }), angle)) wrong++;
     }
-    expect(aim.takeDodge()).toBe(true);
+    expect(wrong / n).toBeLessThan(most);
+  });
+
+  it("the turning speed for phones that do not send it with the acceleration is in the phone's own axes", () => {
+    // without it every second turn is a dodge there
+    const feed = vi.spyOn(BodyDodge.prototype, "feed");
+    for (const angle of HOLDS) {
+      const t = turn({ seed: 300_000, angle, clean: true, degrees: 90, seconds: 0.8 });
+      let checked = 0;
+      feed.mockImplementation((e, _now, { spin, up }) => {
+        const r = e.rotationRate as { alpha: number; beta: number; gamma: number };
+        const g = e.accelerationIncludingGravity as Vec3;
+        const a = e.acceleration as Vec3;
+        expect((up.x * (g.x - a.x) + up.y * (g.y - a.y) + up.z * (g.z - a.z)) / 9.81).toBeCloseTo(1, 1);
+        if (Math.hypot(r.alpha, r.beta, r.gamma) < 120) return;
+        checked++;
+        const same = (spin.x * r.alpha + spin.y * r.beta + spin.z * r.gamma) / Math.hypot(spin.x, spin.y, spin.z);
+        expect(same / Math.hypot(r.alpha, r.beta, r.gamma)).toBeGreaterThan(0.99);
+      });
+      feel(t, angle);
+      expect(checked).toBeGreaterThan(5);
+    }
+  });
+
+  it("is null without one, and forgotten by stop()", () => {
+    const o = { seed: 300_000, angle: 90, pitch: 0, distance: 0.4, seconds: 0.4 } as const;
+    expect(aim.takeDodge()).toBeNull();
+    const t = stepAside(o);
+    const n = feel(t, 90).findIndex((m) => m !== null);
+    expect(n).toBeGreaterThan(0);
+    // the same movement, but nobody asks until it is over
+    for (const [stop, want] of [[false, "right"], [true, null]] as const) {
+      const ask = vi.spyOn(aim, "takeDodge").mockReturnValue(null);
+      feel({ ...t, samples: t.samples.slice(0, n + 1) }, 90);
+      ask.mockRestore();
+      if (stop) aim.stop();
+      expect(aim.takeDodge()).toBe(want);
+    }
   });
 });

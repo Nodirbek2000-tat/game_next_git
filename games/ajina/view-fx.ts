@@ -458,12 +458,15 @@ export function sleep(canvas: HTMLCanvasElement, gl: WebGLRenderingContext | Web
   ext.loseContext();
 }
 
-/** One picture with everything in it, for the warm-up. */
+/** Pictures with everything in them, for the warm-up: as many as it takes to show every state with MAX_MONSTERS creatures. */
 export const WARM_AIM: AimView = { q: { x: 0, y: 0, z: 0, w: 1 }, yaw: 0, pitch: 0, source: "touch" };
 const WARM_STATES: readonly Monster["state"][] = ["windup", "walk", "dying", "portal"];
-export const WARM_SIM: SimView = {
+const warmSim = (states: readonly Monster["state"][]): SimView => ({
   mode: "kunduz",
-  monsters: WARM_STATES.map((state, id) => ({ id, state, t: 0.9, az: (id - 1.5) * 0.3, dist: 3, y: 0, ceiling: false, portalAz: 0, portalDist: 4, hp: 1, hpMax: 1, speed: 1, scale: 1, walked: 0, flash: 1, lean: 0 })),
+  monsters: states.map((state, id) => ({ id, state, t: 0.9, az: (id - 0.5) * 0.3, dist: 3, y: 0, ceiling: false, portalAz: 0, portalDist: 4, hp: 1, hpMax: 1, speed: 1, scale: 1, walked: 0, flash: 1, lean: 0 })),
   player: { hp: 1, hpMax: 1, ammo: 1, clip: 1, reload: -1, dodge: 1, score: 0, combo: 0, bestCombo: 0, kills: 0, headshots: 0, shots: 0, hits: 0, wave: 1, time: 0, over: false },
-};
+});
+export const WARM_SIMS: readonly SimView[] = Array.from({ length: Math.ceil(WARM_STATES.length / MAX_MONSTERS) }, (_, i) =>
+  warmSim(WARM_STATES.slice(i * MAX_MONSTERS, (i + 1) * MAX_MONSTERS)),
+);
 export const WARM_EVENT: SimEvent = { type: "shot", id: 1, x: 0, y: 0, z: -3, value: 0, head: true };

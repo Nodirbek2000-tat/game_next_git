@@ -54,6 +54,8 @@ const OVER_SOUND = 1800;
 const IDLE_CHECK = 250;
 /** ms; screens of 120 Hz and more: every second frame is enough, drawing them all only heats the phone */
 const MIN_FRAME = 9.5;
+/** ms after a strong buzz of the phone: its shaking looks like a movement of the body */
+const NUMB = 250;
 
 export class Runner {
   private snap: Snapshot = { phase: "intro", count: 0, problem: null, source: "gyro", torch: null, hasCamera: false, sound: true, result: null };
@@ -78,6 +80,7 @@ export class Runner {
   private last = 0;
   private countAt = 0;
   private overAt = 0;
+  private numbUntil = 0;
   private destroyed = false;
   private lock: WakeLockSentinel | null = null;
   private triggers = new Set<number | string>();
@@ -355,7 +358,7 @@ export class Runner {
     input.fz = -Math.cos(aim.yaw) * cp;
     input.trigger = this.triggers.size > 0 || this.tapped;
     this.tapped = false;
-    if (aim.takeDodge()) this.bodyDodge();
+    if (aim.takeDodge() && now >= this.numbUntil) this.bodyDodge();
     sim.step(dt, input);
     input.reload = false;
     input.dodge = null;
@@ -377,15 +380,16 @@ export class Runner {
     this.view?.onEvent(e, sim);
     this.sound.onEvent(e, sim);
     this.hud.onEvent(e, sim);
-    if (e.type === "strike") this.buzz(160);
+    if (e.type === "strike" && this.buzz(160)) this.numbUntil = performance.now() + 160 + NUMB;
     else if (e.type === "kill") this.buzz(25);
   };
 
-  private buzz(ms: number): void {
+  /** false: this phone does not buzz for a page (iPhone) */
+  private buzz(ms: number): boolean {
     try {
-      navigator.vibrate?.(ms);
+      return navigator.vibrate?.(ms) ?? false;
     } catch {
-      /* not allowed here */
+      return false;
     }
   }
 

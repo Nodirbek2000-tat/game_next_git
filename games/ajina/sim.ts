@@ -19,21 +19,24 @@ const EPS = 1e-9;
 
 // waves
 const WAVE_BASE = 2;
-const WAVE_MAX = 14;
-const BREAK = 2.5;
+const WAVE_MAX = 8;
+const BREAK = 4;
 const FIRST_SPAWN = 1.5;
 const WAVE_FIRST_SPAWN = 0.5;
-/** seconds between two portals: shorter every wave, this is what finally beats a good player */
-const GAP_FIRST = 3.4;
-const GAP_STEP = 0.2;
-const GAP_MIN = 0.7;
-/** after a kill the next portal waits at least this long (a breath), and with nobody around at most QUIET_MAX */
-const KILL_PAUSE = 0.35;
-const QUIET_MAX = 0.8;
-const SPEED_STEP = 0.06;
-const SPEED_CAP = 0.7;
-const HP_STEP = 0.08;
-const HP_CAP = 0.8;
+/** seconds between two portals, shorter every wave */
+const GAP_FIRST = 6;
+const GAP_STEP = 0.35;
+const GAP_MIN = 2;
+/** after a kill the next portal waits at least this long: the silence is what makes the next one frightening. With nobody around at most QUIET_MAX */
+const KILL_PAUSE = 2.6;
+const QUIET_MAX = 3.4;
+/** from this wave on two of them at once */
+const PAIR_FROM_WAVE = 4;
+/** they stay few, so each of them grows: this is what finally beats a good player */
+const SPEED_STEP = 0.08;
+const SPEED_CAP = 1.2;
+const HP_STEP = 0.2;
+const HP_CAP = 2.5;
 const SPEED_SPREAD = 0.08;
 const SCALE_MIN = 0.92;
 const SCALE_MAX = 1.08;
@@ -87,7 +90,7 @@ const BACK_AFTER = 0.3;
 /** seconds before the same creature attacks again after a blow or after it was thrown back: long in the first wave (a beginner finds his feet), then shorter */
 const REST_FIRST = 3.2;
 const REST_STEP = 0.45;
-const REST_MIN = 0.5;
+const REST_MIN = 0.3;
 const DODGE_EARLY = 0.15;
 const PUSH_BACK = 0.35;
 const STAGGER_WINDOW = 0.6;
@@ -130,8 +133,8 @@ const smooth = (k: number): number => k * k * (3 - 2 * k);
 const isLive = (m: Monster): boolean => m.state !== "free" && m.state !== "dying";
 const isHittable = (m: Monster): boolean => isLive(m) && m.state !== "portal";
 
-const waveSize = (w: number): number => Math.min(WAVE_MAX, WAVE_BASE + w);
-const waveCrowd = (w: number): number => (w <= 1 ? 1 : w <= 3 ? 2 : w <= 6 ? 3 : MAX_MONSTERS);
+const waveSize = (w: number): number => Math.min(WAVE_MAX, WAVE_BASE + Math.floor(w / 2));
+const waveCrowd = (w: number): number => (w < PAIR_FROM_WAVE ? 1 : MAX_MONSTERS);
 const waveGap = (w: number): number => Math.max(GAP_MIN, GAP_FIRST - GAP_STEP * (w - 1));
 const waveRest = (w: number): number => Math.max(REST_MIN, REST_FIRST - REST_STEP * (w - 1));
 

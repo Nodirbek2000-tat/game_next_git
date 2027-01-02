@@ -199,7 +199,7 @@ function Intro({ onStart }: { onStart: (m: Mode) => void }) {
 function Ready({ touch, onGo }: { touch: boolean; onGo: () => void }) {
   const steps = touch
     ? ["Ekranni surib, atrofga qarang.", "O‘ngdagi tugmani bosib turib oting.", "Maxluq qo‘lini ko‘tarsa, “Chap berish”ni bosing."]
-    : ["Atrofga aylanib, maxluqni nishonga oling.", "Ekranning istalgan joyini bosib turib oting.", "U qo‘lini ko‘tarsa, tez chetga bir qadam tashlang yoki “Chap berish”ni bosing."];
+    : ["Atrofga aylanib, maxluqni nishonga oling.", "Ekranning istalgan joyini bosib turib oting.", "U qo‘lini ko‘tarsa, chetga qadam tashlang, tez o‘tiring yoki “Chap berish”ni bosing. Undan ko‘z uzmang."];
   return (
     <div className="aj-screen veil" data-testid="ready">
       <div className="aj-center">

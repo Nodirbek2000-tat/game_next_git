@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { duck, stepAside, turn, type Trace } from "../games/ajina/motion-traces";
 
 // The hidden rear-camera game with a fake camera and a fake gyroscope: a small bot inside the page turns "the phone" and shoots.
 // Needs a server that has /arcade/ajina; BASE_URL overrides the address of playwright.config.ts.
@@ -184,5 +185,81 @@ test("a page that cannot turn: buttons and weapon turn with the phone", async ({
   expect(fire.x).toBeLessThan(120);
   expect(fire.y).toBeGreaterThan(600);
   if (process.env.SHOT) await page.screenshot({ path: process.env.SHOT });
+  expect(errors).toEqual([]);
+});
+
+/** What happened while a recording of the phone's sensors was played. */
+interface Act {
+  felt: boolean;
+  score: number;
+  hp: number;
+}
+
+/**
+ * Plays a recording as real events at its own speed: the calm beginning to and fro (with `untilWindup` as long as no creature raises its
+ * claws), then the movement.
+ */
+function act(page: Page, trace: Trace, untilWindup = false): Promise<Act> {
+  const samples = trace.samples.map((s) => [s.t * 1000, s.orientation, { acceleration: s.acceleration, accelerationIncludingGravity: s.accelerationIncludingGravity, rotationRate: s.rotationRate }] as const);
+  const calm = samples.findIndex(([t]) => t > ((trace.dodges[0]?.start ?? 1) - 0.1) * 1000);
+  return page.evaluate(
+    ({ samples, calm, untilWindup }) =>
+      new Promise<Act>((done) => {
+        const w = window as unknown as Win;
+        const button = document.querySelector('[data-testid="dodge"]')!;
+        let felt = false;
+        const watch = new MutationObserver(() => (felt ||= button.getAttribute("data-moved") === "1"));
+        watch.observe(button, { attributes: true });
+        const send = (i: number): void => {
+          window.dispatchEvent(Object.assign(new Event("deviceorientation"), samples[i][1]));
+          window.dispatchEvent(Object.assign(new Event("devicemotion"), samples[i][2]));
+        };
+        const start = performance.now();
+        let sent = 0;
+        let moving = 0;
+        let next = calm;
+        clearInterval(w.__bot);
+        w.__bot = setInterval(() => {
+          const now = performance.now();
+          if (!moving) {
+            for (; sent < ((now - start) * 60) / 1000; sent++) {
+              const k = sent % (2 * calm);
+              send(k < calm ? k : 2 * calm - 1 - k);
+            }
+            const ready = !untilWindup || w.__ajina.sim!.monsters.some((m) => m.state === "windup");
+            if (sent > 90 && ready) moving = now - samples[calm][0];
+            return;
+          }
+          for (; next < samples.length && samples[next][0] <= now - moving; next++) send(next);
+          if (next < samples.length) return;
+          clearInterval(w.__bot);
+          watch.disconnect();
+          const { score, hp } = w.__ajina.sim!.player;
+          done({ felt, score, hp });
+        }, 8);
+      }),
+    { samples, calm, untilWindup },
+  );
+}
+
+for (const platform of ["android", "ios"] as const) {
+  test(`the phone feels a step and a duck, but no turn, ${platform}`, async ({ page }) => {
+    const errors = await setup(page, { camera: true, gyro: true });
+    await begin(page);
+    await phase(page, "play");
+    const o = { platform, angle: 0, seed: 7 } as const;
+    expect((await act(page, turn({ ...o, degrees: 60, seconds: 0.6 }))).felt).toBe(false);
+    expect((await act(page, stepAside({ ...o, distance: 0.35, seconds: 0.45 }))).felt).toBe(true);
+    expect((await act(page, duck({ ...o, depth: 0.35, seconds: 0.45 }))).felt).toBe(true);
+    expect(errors).toEqual([]);
+  });
+}
+
+test("who steps aside when the claws go up is not hit and gets points", async ({ page }) => {
+  const errors = await setup(page, { camera: true, gyro: true });
+  await begin(page);
+  await phase(page, "play");
+  const after = await act(page, stepAside({ angle: 0, seed: 3, distance: -0.4, seconds: 0.45, hold: 0.6 }), true);
+  expect(after).toEqual({ felt: true, score: 50, hp: 100 });
   expect(errors).toEqual([]);
 });

@@ -1,5 +1,5 @@
-// Where the phone looks. Sensors ("deviceorientation") -> camera quaternion, finger drag when there is no gyroscope,
-// quick step aside ("devicemotion") = dodge. No three.js here, nothing is allocated while the game runs.
+// Where the phone looks. Sensors ("deviceorientation") -> camera quaternion, finger drag when there is no gyroscope. Listens to
+// "devicemotion" too, for the dodge (body-dodge.ts). No three.js here, nothing is allocated while the game runs.
 //
 // The sensor and the screen have different clocks (60 or only 15-30 samples a second, a little late and uneven). Showing the newest
 // sample as it is makes the picture tremble in a calm hand and jerk in a turn. So:
@@ -7,7 +7,8 @@
 //   turning     the view follows fast, and the sample is moved on to "now" with the measured turning speed: no lag, no jerks
 
 import { clamp } from "@/engine/math";
-import type { AimApi, Quat, Vec3 } from "./config";
+import { BodyDodge, type Held } from "./body-dodge";
+import type { AimApi, BodyMove, Quat, Vec3 } from "./config";
 
 export type AimSource = "gyro" | "touch";
 
@@ -45,25 +46,6 @@ const GAP_FIRST = 1 / 60;
 const FRAME_MAX = 0.1;
 /** nearer to straight up / down than this the direction of the view says nothing about the heading */
 const STEEP = 0.98;
-
-// ---- dodge
-const STEP_ACC = 3.2; // m/s2
-const STEP_HOLD_MS = 60;
-const STEP_PAUSE_MS = 700;
-const STEP_KEEP_MS = 350;
-/** s, averaging that leaves only gravity */
-const GRAVITY_TAU = 0.6;
-/** s, longer without an event = it is not the same movement any more */
-const STEP_GAP = 0.15;
-/** looking nearly straight up or down there is no "sideways" (part of gravity that must lie in the plane of the screen) */
-const STEP_FLAT = 0.3;
-/**
- * A player who turns also swings the phone sideways: its speed = arm length (~0.5 m) * turning speed. Only a movement clearly
- * faster than that is a step, hence more than an arm. m.
- */
-const STEP_ARM = 0.9;
-/** rad/s, in a turn this fast nothing is a dodge */
-const STEP_TURN_MAX = 2.2;
 
 /**
  * Device orientation (degrees, W3C Z-X'-Y'': alpha up axis, beta screen right, gamma screen up) + rotation of the screen -> three.js
@@ -122,7 +104,7 @@ interface SensorClass {
   requestPermission?: () => Promise<string>;
 }
 
-/** Only iOS asks. Must run inside the tap itself, so it is called before any await. */
+/** iOS asks the player, Chrome (152+) answers by itself so far. Must run inside the tap, so it is called before any await. */
 function askPermission(name: "DeviceOrientationEvent" | "DeviceMotionEvent"): "missing" | "free" | Promise<boolean> {
   const cls = (window as unknown as Record<string, SensorClass | undefined>)[name];
   if (!cls) return "missing";
@@ -134,73 +116,6 @@ function askPermission(name: "DeviceOrientationEvent" | "DeviceMotionEvent"): "m
     );
   } catch {
     return Promise.resolve(false);
-  }
-}
-
-/** Finds quick steps to the side in the acceleration. Works in the phone's own axes: the rear camera looks along -z. */
-class SideStep {
-  private readonly g: Vec3 = { x: 0, y: 0, z: 0 };
-  private at = -Infinity;
-  /** the movement going on: direction (0 = none), start, last acceleration, speed gained, turning speed at the start */
-  private dir = 0;
-  private since = 0;
-  private acc = 0;
-  private speed = 0;
-  private turn0 = 0;
-  private raisedAt = -Infinity;
-  private raised = false;
-
-  /** `turn` = turning speed about the vertical, rad/s */
-  feed(e: DeviceMotionEvent, now: number, turn: number): void {
-    const full = e.accelerationIncludingGravity;
-    if (!full || !real(full.x) || !real(full.y) || !real(full.z)) return;
-    const own = e.acceleration;
-    // without a gyroscope the phone cannot tell its own movement from gravity: only the sum is there
-    const clean = !!own && real(own.x) && real(own.y) && real(own.z);
-    const mx = clean ? (own.x as number) : 0;
-    const my = clean ? (own.y as number) : 0;
-    const mz = clean ? (own.z as number) : 0;
-    const dt = (now - this.at) / 1000;
-    this.at = now;
-    const g = this.g;
-    const k = dt > GRAVITY_TAU ? 1 : 1 - Math.exp(-dt / GRAVITY_TAU);
-    g.x += (full.x - mx - g.x) * k;
-    g.y += (full.y - my - g.y) * k;
-    g.z += (full.z - mz - g.z) * k;
-
-    // sideways = perpendicular to gravity and to the view (z). Its sign is the browser's (iOS and Android disagree): only its size counts
-    const flat = Math.hypot(g.x, g.y);
-    if (flat < STEP_FLAT * Math.hypot(flat, g.z) || flat === 0) {
-      this.dir = 0;
-      return;
-    }
-    const ax = clean ? mx : full.x - g.x;
-    const ay = clean ? my : full.y - g.y;
-    const side = (ax * g.y - ay * g.x) / flat;
-    const dir = side > STEP_ACC ? 1 : side < -STEP_ACC ? -1 : 0;
-    // a shaking motor changes its direction all the time and never gets past this
-    if (dir === 0 || dir !== this.dir || dt > STEP_GAP) {
-      this.dir = dir;
-      this.since = now;
-      this.acc = side;
-      this.speed = 0;
-      this.turn0 = turn;
-      return;
-    }
-    // `turn` is measured between two samples, so it is a little older than the acceleration: compare it with the speed of before
-    const before = this.speed;
-    this.speed += (Math.abs(side + this.acc) / 2) * dt;
-    this.acc = side;
-    if (now - this.since < STEP_HOLD_MS || now - this.raisedAt < STEP_PAUSE_MS) return;
-    if (Math.abs(turn) > STEP_TURN_MAX || before < STEP_ARM * Math.abs(turn - this.turn0)) return;
-    this.raisedAt = now;
-    this.raised = true;
-  }
-
-  take(now: number): boolean {
-    const yes = this.raised && now - this.raisedAt <= STEP_KEEP_MS;
-    this.raised = false;
-    return yes;
   }
 }
 
@@ -231,11 +146,12 @@ export class Aim implements AimApi {
   private readonly spin: Vec3 = { x: 0, y: 0, z: 0 };
   /** the same between the newest two samples alone, size only: it is the first to know that the turn slows down */
   private latest = 0;
-  /** newest turning speed about the vertical, rad/s, not averaged: the dodge needs it without delay */
-  private turn = 0;
   private screenAngle = 0;
 
-  private step = new SideStep();
+  private readonly body = new BodyDodge();
+  /** the newest turning speed, not averaged like `spin`: a delay would look like a step in every turn */
+  private readonly rawSpin: Vec3 = { x: 0, y: 0, z: 0 };
+  private readonly held: Held & { readonly up: Vec3; readonly spin: Vec3 } = { up: { x: 0, y: 0, z: 0 }, spin: { x: 0, y: 0, z: 0 } };
 
   // start / stop
   private listening = false;
@@ -262,7 +178,7 @@ export class Aim implements AimApi {
     if (this.waiting) return this.waiting;
     if (this.src === "gyro") return Promise.resolve(this.src);
     const look = askPermission("DeviceOrientationEvent");
-    // its answer does not matter: without it there is only no dodge by stepping aside
+    // its answer does not matter: without it there is only no dodge with the body
     askPermission("DeviceMotionEvent");
 
     const result = new Promise<AimSource>((resolve) => {
@@ -323,7 +239,7 @@ export class Aim implements AimApi {
     this.touchYaw = 0;
     this.touchPitch = TOUCH_PITCH;
     this.extra = 0;
-    this.step = new SideStep();
+    this.body.reset();
   }
 
   // ---------------------------------------------------------------- events
@@ -346,10 +262,27 @@ export class Aim implements AimApi {
 
   private readonly onMotion = (e: DeviceMotionEvent): void => {
     const now = performance.now();
-    // browsers stop sending the orientation while nothing changes: an old turning speed is none
-    const fresh = this.src === "gyro" && now - this.sampleAt < GAP_MAX * 1000;
-    this.step.feed(e, now, fresh ? this.turn : 0);
+    this.hold(now);
+    this.body.feed(e, now, this.held);
   };
+
+  /** `held` = the newest orientation in the phone's own axes, which do not turn with the screen */
+  private hold(now: number): void {
+    const { up, spin } = this.held;
+    const known = this.src === "gyro" ? 1 : 0;
+    const cb = Math.cos(this.beta * RAD) * known;
+    up.x = -cb * Math.sin(this.gamma * RAD);
+    up.y = Math.sin(this.beta * RAD) * known;
+    up.z = cb * Math.cos(this.gamma * RAD);
+    // browsers stop sending the orientation while nothing changes: an old turning speed is none
+    const fresh = now - this.sampleAt < GAP_MAX * 1000 ? known : 0;
+    const c = Math.cos(this.screenAngle * RAD) * fresh;
+    const s = Math.sin(this.screenAngle * RAD) * fresh;
+    const r = this.rawSpin;
+    spin.x = r.x * c + r.y * s;
+    spin.y = r.y * c - r.x * s;
+    spin.z = r.z * fresh;
+  }
 
   private readonly onScreen = (): void => {
     const angle = readScreenAngle();
@@ -363,6 +296,7 @@ export class Aim implements AimApi {
     const n = deviceQuat(this.alpha, this.beta, this.gamma, this.screenAngle, this.next);
     const p = this.sample;
     const v = this.spin;
+    const r = this.rawSpin;
     // q and -q are the same direction: keep the one next to the last sample
     if (n.x * p.x + n.y * p.y + n.z * p.z + n.w * p.w < 0) set(n, -n.x, -n.y, -n.z, -n.w);
     // rotation since the last sample, conj(p) * n, in the camera's axes
@@ -377,20 +311,22 @@ export class Aim implements AimApi {
     set(p, n.x, n.y, n.z, n.w);
     if (jump || angle > JUMP) {
       set(this.smooth, n.x, n.y, n.z, n.w);
-      v.x = v.y = v.z = this.latest = this.turn = 0;
+      v.x = v.y = v.z = this.latest = 0;
+      r.x = r.y = r.z = 0;
       return;
     }
     // two events in the same moment say nothing about the speed
     if (gap <= 0) return;
     const f = (sin > 1e-9 ? angle / sin : 2) / Math.max(gap, GAP_MIN);
     const k = gap > GAP_MAX ? 1 : 1 - Math.exp(-gap / SPIN_TAU);
-    v.x += (dx * f - v.x) * k;
-    v.y += (dy * f - v.y) * k;
-    v.z += (dz * f - v.z) * k;
+    r.x = dx * f;
+    r.y = dy * f;
+    r.z = dz * f;
+    v.x += (r.x - v.x) * k;
+    v.y += (r.y - v.y) * k;
+    v.z += (r.z - v.z) * k;
     this.latest = sin * f;
     if (gap < GAP_MAX) this.gap += (Math.max(gap, GAP_MIN) - this.gap) * 0.1;
-    // the same speed about the world's vertical (second row of the rotation matrix), right = positive
-    this.turn = -f * (2 * (n.x * n.y + n.w * n.z) * dx + (1 - 2 * (n.x * n.x + n.z * n.z)) * dy + 2 * (n.y * n.z - n.w * n.x) * dz);
   }
 
   // ---------------------------------------------------------------- use
@@ -426,8 +362,8 @@ export class Aim implements AimApi {
     this.compose();
   }
 
-  takeDodge(): boolean {
-    return this.step.take(performance.now());
+  takeDodge(): BodyMove | null {
+    return this.body.take(performance.now());
   }
 
   /** one frame of `smooth` towards the newest sample */

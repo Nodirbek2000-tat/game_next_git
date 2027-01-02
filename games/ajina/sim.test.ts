@@ -230,9 +230,9 @@ describe("bullet", () => {
   it("stops in the nearest creature", () => {
     const r = rig();
     place(r, { dist: 4 }, 0);
-    place(r, { dist: 2 }, 2);
+    place(r, { dist: 2 }, 1);
     lookAt(r.input, 2, 1.1);
-    expect(shoot(r)).toMatchObject({ id: 2 });
+    expect(shoot(r)).toMatchObject({ id: 1 });
     expect(r.sim.monsters[0].hp).toBe(100);
   });
 
@@ -440,7 +440,7 @@ function play(r: Rig, o: Bot): Rig {
 }
 
 describe("waves", () => {
-  it("grow to 14 creatures, never too many at once, healthier and faster each time", () => {
+  it("grow slowly to 8 creatures, alone at first and never more than two at once, healthier and faster each time", () => {
     const r = rig("kunduz", 5);
     const crowd: number[] = [];
     const most = new Map<number, { hp: number; speed: number }>();
@@ -461,13 +461,14 @@ describe("waves", () => {
       if (e.type === "wave") sizes[e.value] = 0;
       if (e.type === "portal") sizes[sizes.length - 1]++;
     }
-    expect(sizes.slice(1, 14)).toEqual([3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 14]);
-    const limit = [0, 1, 2, 2, 3, 3, 3];
+    expect(sizes.slice(1, 14)).toEqual([2, 3, 3, 4, 4, 5, 5, 6, 6, 7, 7, 8, 8]);
+    const limit = [0, 1, 1, 1];
     for (let w = 1; w < crowd.length; w++) expect(crowd[w]).toBeLessThanOrEqual(limit[w] ?? MAX_MONSTERS);
-    expect(Math.max(...crowd.slice(7))).toBe(MAX_MONSTERS);
-    expect([most.get(1)?.hp, most.get(6)?.hp, most.get(13)?.hp]).toEqual([100, 140, 180]);
-    expect(most.get(13)!.speed).toBeGreaterThan(MONSTER.speed * 1.55);
-    expect(most.get(13)!.speed).toBeLessThan(MONSTER.speed * 1.9);
+    expect(MAX_MONSTERS).toBe(2);
+    expect(Math.max(...crowd.slice(4))).toBe(MAX_MONSTERS);
+    expect([most.get(1)?.hp, most.get(6)?.hp, most.get(13)?.hp]).toEqual([100, 200, 340]);
+    expect(most.get(13)!.speed).toBeGreaterThan(MONSTER.speed * 1.8);
+    expect(most.get(13)!.speed).toBeLessThan(MONSTER.speed * 2.2);
   });
 
   it("between two waves there is a break and the player recovers a little", () => {
@@ -480,12 +481,33 @@ describe("waves", () => {
       seed: 2,
       seconds: 60,
       each: () => {
-        if (ended < 0 && r.count("kill") === 3) ended = r.sim.player.time;
+        if (ended < 0 && r.count("kill") === 2) ended = r.sim.player.time;
         if (began < 0 && r.sim.player.wave === 2) [began, hp] = [r.sim.player.time, r.sim.player.hp];
       },
     });
-    expect(began - ended).toBeCloseTo(2.5, 0);
+    expect(began - ended).toBeCloseTo(4, 0);
     expect(hp).toBe(50 + PLAYER.healPerWave);
+  });
+
+  it("the player is not flooded: at most six in any half minute of the first two, and a third of the time nobody is there", () => {
+    for (let seed = 1; seed <= 12; seed++) {
+      const r = rig("kunduz", seed);
+      const at: number[] = [];
+      let [steps, quiet] = [0, 0];
+      play(r, {
+        seed,
+        immortal: true,
+        seconds: 120,
+        each: () => {
+          if (at.length < r.count("portal")) at.push(r.sim.player.time);
+          steps++;
+          if (r.sim.monsters.every((m) => m.state === "free")) quiet++;
+        },
+      });
+      const most = Math.max(...at.map((t) => at.filter((u) => u >= t && u < t + 30).length));
+      expect(most, `seed ${seed}`).toBeLessThanOrEqual(6);
+      expect(quiet / steps, `seed ${seed}`).toBeGreaterThan(0.3);
+    }
   });
 });
 
@@ -629,17 +651,17 @@ describe.each(MODES)("difficulty, %s", (mode) => {
     expect(time[30]).toBeLessThan(60);
   });
 
-  it("a slow, badly aiming player survives about 60-90 s", () => {
+  it("a slow, badly aiming player survives about 2-3 minutes", () => {
     const { time } = games({ turn: 90, error: 6, react: 0.6, fireAt: 15 });
-    expect(time[15]).toBeGreaterThan(60);
-    expect(time[15]).toBeLessThan(90);
+    expect(time[15]).toBeGreaterThan(120);
+    expect(time[15]).toBeLessThan(200);
   });
 
-  it("an attentive player gets to wave 6-8", () => {
+  it("an attentive player gets to wave 11-15, but not for ever", () => {
     const { wave } = games({ turn: 200, error: 2 });
-    expect(wave[15]).toBeGreaterThanOrEqual(6);
-    expect(wave[15]).toBeLessThanOrEqual(8);
-    expect(wave[3]).toBeGreaterThanOrEqual(6);
-    expect(wave[30]).toBeLessThanOrEqual(10);
+    expect(wave[15]).toBeGreaterThanOrEqual(11);
+    expect(wave[15]).toBeLessThanOrEqual(15);
+    expect(wave[3]).toBeGreaterThanOrEqual(9);
+    expect(wave[30]).toBeLessThanOrEqual(20);
   });
 });

@@ -3,7 +3,8 @@
 // It does not run in the engine of the other games (engine/runtime): that one is built around the front camera and the pose models.
 // Here nothing is detected in the picture, so the game is only: <video> (rear camera) + one small three.js canvas + a few HTML labels.
 //
-//   aim.ts      phone sensors -> where the camera looks (quaternion), finger drag when the phone has no gyroscope, side step = dodge
+//   aim.ts      phone sensors -> where the camera looks (quaternion), finger drag when the phone has no gyroscope
+//   body-dodge.ts  step / lean aside or duck, felt in the acceleration of the phone = dodge
 //   sim.ts      the game itself: pure, deterministic, no three.js / DOM (unit tested)
 //   view.ts     three.js: creature, weapon, portals, sparks. Reads the sim, never changes it
 //   sound.ts    synthesised sounds placed in space (Web Audio)
@@ -26,7 +27,8 @@ export interface Quat extends Vec3 {
 export type Mode = "kunduz" | "tun";
 
 export const EYE_HEIGHT = 1.5;
-export const MAX_MONSTERS = 4;
+/** at the same time; more of them is a crowd and frightens nobody */
+export const MAX_MONSTERS = 2;
 
 /**
  * free     pool entry not in use
@@ -197,6 +199,9 @@ export const PLAYER = { hp: 100, healPerWave: 15 } as const;
 
 // ------------------------------------------------------------------------------------------------------------- module APIs
 
+/** how the player got out of the way */
+export type BodyMove = "left" | "right" | "down";
+
 /** aim.ts `class Aim implements AimApi` */
 export interface AimApi extends AimView {
   /** Call it from a tap (iOS asks for permission only then). Resolves with what the phone has; never rejects. */
@@ -208,8 +213,8 @@ export interface AimApi extends AimView {
   drag(dx: number, dy: number, radPerPx: number): void;
   /** once per frame, before the sim */
   update(dt: number): void;
-  /** true once per quick side step since the last call */
-  takeDodge(): boolean;
+  /** the quick movement of the body (step or lean aside, duck) since the last call, once; null = none */
+  takeDodge(): BodyMove | null;
 }
 
 /** sim.ts `class Sim implements SimApi`, constructor (mode: Mode, emit: (e: SimEvent) => void, seed?: number) */

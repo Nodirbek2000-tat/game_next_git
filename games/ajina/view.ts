@@ -9,7 +9,7 @@ import {
 } from "three";
 import { clamp, lerp } from "@/engine/math";
 import { EYE_HEIGHT, MAX_MONSTERS, MONSTER, type AimView, type Mode, type Monster, type SimEvent, type SimView, type Turn, type ViewApi, type ViewLevel } from "./config";
-import { CEILING, Eyes, FloorDiscs, Portals, Sparks, WARM_AIM, WARM_EVENT, WARM_SIM, shadowDark, shadowRadius, sleep, wake } from "./view-fx";
+import { CEILING, Eyes, FloorDiscs, Portals, Sparks, WARM_AIM, WARM_EVENT, WARM_SIMS, shadowDark, shadowRadius, sleep, wake } from "./view-fx";
 import { Gun } from "./view-gun";
 import { ARM, BODY, HEAD, PITCH, POSE_SIZE, ROLL, TWIST, loadModels, makeCreatureMaterial, makeNoise, solvePose, type CreatureUniforms, type Model, type Rig, type SceneUniforms } from "./view-materials";
 
@@ -355,13 +355,13 @@ class View implements ViewApi {
     this.warmUp();
   }
 
-  /** Draws one picture with everything in it: the first shot and the first portal find their shaders, buffers and textures ready. */
+  /** Draws everything there is once: the first shot and the first portal find their shaders, buffers and textures ready. */
   private warmUp(): void {
-    for (const type of ["shot", "hit", "kill", "land"] as const) this.onEvent({ ...WARM_EVENT, type }, WARM_SIM);
-    this.render(WARM_SIM, WARM_AIM, 1 / 60);
+    for (const type of ["shot", "hit", "kill", "land"] as const) this.onEvent({ ...WARM_EVENT, type }, WARM_SIMS[0]);
+    for (const sim of WARM_SIMS) this.render(sim, WARM_AIM, 1 / 60);
     this.sparks.reset();
     this.portals.reset();
-    this.render({ ...WARM_SIM, monsters: [] }, WARM_AIM, 1);
+    this.render({ ...WARM_SIMS[0], monsters: [] }, WARM_AIM, 1);
     this.renderer.clear();
   }
 
